@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mess Meal Management System
 
-## Getting Started
+Production-ready meal management system built with Next.js 16, replacing Google Sheets workflows with authentication, database persistence, reporting, and enterprise-grade security.
 
-First, run the development server:
+## Tech Stack
+
+- **Next.js 16** (App Router) + React 19 + TypeScript
+- **Tailwind CSS v4** + shadcn/ui
+- **Prisma ORM** + PostgreSQL (Neon)
+- **TanStack Query & Table** for data fetching and spreadsheet UI
+- **JWT** auth with refresh token rotation + Argon2 password hashing
+
+## Features
+
+- Role-based access (Admin / Member)
+- Spreadsheet-style meal grid with auto-save and optimistic updates
+- **Bazaar purchase tracking** with pre-filled item rows and live totals
+- Dashboard with statistics and charts
+- Member management (admin)
+- Reports with CSV, Excel, and PDF export
+- Dark/light theme + command palette (Ctrl+K)
+- Audit logging, rate limiting, security headers
+- Docker + Nginx deployment ready
+
+## Prerequisites
+
+- Node.js 20+
+- PostgreSQL database (Neon recommended)
+- npm
+
+## Local Setup
+
+1. **Clone and install**
+
+```bash
+npm install
+```
+
+2. **Configure environment**
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your values:
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_ACCESS_SECRET` | Min 32 chars — `openssl rand -base64 32` |
+| `JWT_REFRESH_SECRET` | Min 32 chars |
+| `SEED_ADMIN_PASSWORD` | Initial admin password |
+
+3. **Database setup**
+
+```bash
+npm run db:push
+npm run db:seed
+```
+
+4. **Start development server**
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Default admin:** `admin@mess.local` / value of `SEED_ADMIN_PASSWORD` (default: `Admin@12345`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server |
+| `npm run build` | Production build |
+| `npm run db:migrate` | Run Prisma migrations |
+| `npm run db:seed` | Seed admin + 8 members |
+| `npm run db:studio` | Open Prisma Studio |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Run Prettier |
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/           # Next.js routes (auth, dashboard, API)
+components/    # UI + layout components
+features/      # Feature modules (meals, members, reports)
+actions/       # Server Actions
+server/        # Repositories, auth, audit services
+lib/           # Utilities, JWT, RBAC, rate limiting
+prisma/        # Schema + seed
+docker/        # Dockerfile, Compose, Nginx
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment (Ubuntu VPS)
 
-## Deploy on Vercel
+1. Install Docker and Docker Compose on your VPS
+2. Copy `.env.production` with production secrets
+3. Configure SSL with Let's Encrypt:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+sudo certbot certonly --webroot -w /var/www/certbot -d yourdomain.com
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Update `docker/nginx.conf` with your domain
+5. Build and run:
+
+```bash
+cd docker
+docker compose up -d --build
+```
+
+## Security Notes
+
+- Rotate database credentials if exposed
+- Use strong JWT secrets in production
+- Change default admin password immediately after first login
+- Enable HTTPS via Nginx + Let's Encrypt
+
+## License
+
+Private — All rights reserved.
